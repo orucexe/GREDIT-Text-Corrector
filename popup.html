@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gredit AI</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --text: #1F2937;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --input-bg: #F3F4F6;
+      --input-focus-bg: #FFF;
+      --badge-bg: #EEF2FF;
+      --info-bg: #F0FDF4;
+      --info-border: #DCFCE7;
+      --info-text: #166534;
+    }
+
+    :root.dark {
+      --primary: #818CF8;
+      --primary-hover: #6366F1;
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --success: #34D399;
+      --input-bg: #334155;
+      --input-focus-bg: #1E293B;
+      --badge-bg: #312E81;
+      --info-bg: #064E3B;
+      --info-border: #065F46;
+      --info-text: #A7F3D0;
+    }
+
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      padding: 20px;
+      background: var(--surface);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Toggle switch */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 22px;
+      transition: background 0.25s;
+    }
+
+    .toggle .slider::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.25s;
+    }
+
+    .toggle input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .toggle input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--input-bg);
+      color: var(--text);
+      box-sizing: border-box;
+      transition: all 0.2s;
+    }
+
+    input[type="password"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: var(--input-focus-bg);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .info-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    .info-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--info-text);
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--success);
+      text-align: center;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h3>Gredit AI</h3>
+      <div class="badge">Active</div>
+    </div>
+
+    <div class="toggle-wrap">
+      <span class="toggle-label">🌙 Dark Mode</span>
+      <label class="toggle">
+        <input type="checkbox" id="darkMode">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label for="apiKey">Groq API Key</label>
+      <input type="password" id="apiKey" placeholder="gsk_..." autocomplete="off"/>
+    </div>
+
+    <div class="form-group">
+      <label for="targetLang">Target Language</label>
+      <select id="targetLang">
+        <option value="Azerbaijani" selected>Azerbaijani</option>
+        <option value="English">English</option>
+        <option value="Turkish">Turkish</option>
+        <option value="Russian">Russian</option>
+        <option value="German">German</option>
+        <option value="French">French</option>
+        <option value="Spanish">Spanish</option>
+        <option value="Italian">Italian</option>
+        <option value="Arabic">Arabic</option>
+        <option value="Chinese">Chinese</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+      <input type="checkbox" id="enablePreview" checked style="width: 16px; height: 16px; cursor: pointer;">
+      <label for="enablePreview" style="margin: 0; cursor: pointer; text-transform: none; font-size: 13px;">Enable Inline Preview</label>
+    </div>
+
+    <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+      <input type="checkbox" id="academicMode" style="width: 16px; height: 16px; cursor: pointer;">
+      <label for="academicMode" style="margin: 0; cursor: pointer; text-transform: none; font-size: 13px;">Academic Mode</label>
+    </div>
+
+    <button id="saveBtn">Save Settings</button>
+    <div id="status">Saved successfully!</div>
+
+    <div class="footer">
+      Select text and press <b>Ctrl+Shift+Y</b>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
