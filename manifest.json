@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Gredit - AI Text Replacer",
+  "name": "Gredit - AI Text Corrector",
   "version": "1.0",
   "description": "AI-powered text correction with auto-fallback model support.",
   "permissions": [

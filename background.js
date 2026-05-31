@@ -2,7 +2,7 @@
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "replaceWithAI",
-    title: "AI Replacer: Process Selected Text",
+    title: "AI Text Corrector: Process Selected Text",
     contexts: ["selection", "editable"]
   });
 });

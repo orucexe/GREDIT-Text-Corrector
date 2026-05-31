@@ -3,7 +3,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'replaceText') {
     handleTextReplacement(request.text, request.language);
   } else if (request.action === 'showError') {
-    alert(`AI Text Replacer Error:\n${request.message}`);
+    alert(`AI Text Corrector Error:\n${request.message}`);
   }
 });
 
@@ -17,7 +17,7 @@ async function handleTextReplacement(originalText, language) {
   // Ensure we are in an input or textarea
   if (!activeElement ||
       (activeElement.tagName !== 'INPUT' && activeElement.tagName !== 'TEXTAREA' && !activeElement.isContentEditable)) {
-    console.warn("AI Text Replacer: No active input/textarea found.");
+    console.warn("AI Text Corrector: No active input/textarea found.");
     return;
   }
 
@@ -55,12 +55,12 @@ async function handleTextReplacement(originalText, language) {
             }
           });
         } else if (response && response.error) {
-          alert(`AI Text Replacer API Error:\n${response.error}`);
+          alert(`AI Text Corrector API Error:\n${response.error}`);
         }
       }
     );
   } catch (err) {
-    console.error("AI Text Replacer Error:", err);
+    console.error("AI Text Corrector Error:", err);
   }
 }
 
