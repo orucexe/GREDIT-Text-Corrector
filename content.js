@@ -97,9 +97,8 @@ function insertTextAtCursor(element, newText, start, end, savedRange) {
   }
 }
 
-// Visual Diff generator (LCS Word-level)
+// Visual Diff generator (LCS Word-level) — DOM-based, no innerHTML (XSS-safe)
 function generateWordDiff(oldStr, newStr, c) {
-  // Default light palette if none provided
   if (!c) c = {
     insertBg: '#dcfce7', insertColor: '#166534', insertBorder: '#22c55e',
     deleteBg: '#fee2e2', deleteColor: '#991b1b',
@@ -108,7 +107,6 @@ function generateWordDiff(oldStr, newStr, c) {
   const oldWords = oldStr.split(/(\s+)/);
   const newWords = newStr.split(/(\s+)/);
 
-  // Matrix for LCS
   const matrix = Array(oldWords.length + 1).fill(null).map(() => Array(newWords.length + 1).fill(0));
   for (let i = 1; i <= oldWords.length; i++) {
     for (let j = 1; j <= newWords.length; j++) {
@@ -120,15 +118,13 @@ function generateWordDiff(oldStr, newStr, c) {
     }
   }
 
-  // Backtrack
   let i = oldWords.length;
   let j = newWords.length;
   const result = [];
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && oldWords[i-1] === newWords[j-1]) {
       result.unshift({ type: 'equal', value: oldWords[i-1] });
-      i--;
-      j--;
+      i--; j--;
     } else if (j > 0 && (i === 0 || matrix[i][j-1] >= matrix[i-1][j])) {
       result.unshift({ type: 'insert', value: newWords[j-1] });
       j--;
@@ -138,18 +134,25 @@ function generateWordDiff(oldStr, newStr, c) {
     }
   }
 
-  let html = '';
+  // Build DOM nodes safely — textContent prevents any HTML injection
+  const fragment = document.createDocumentFragment();
   result.forEach(part => {
-    const val = part.value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     if (part.type === 'insert') {
-      html += `<span style="background:${c.insertBg}; color:${c.insertColor}; border-bottom: 2px solid ${c.insertBorder}; border-radius:2px;">${val}</span>`;
+      const span = document.createElement('span');
+      span.style.cssText = `background:${c.insertBg};color:${c.insertColor};border-bottom:2px solid ${c.insertBorder};border-radius:2px;`;
+      span.textContent = part.value;
+      fragment.appendChild(span);
     } else if (part.type === 'delete') {
-      html += `<del style="background:${c.deleteBg}; color:${c.deleteColor}; text-decoration:line-through; border-radius:2px; opacity:0.6;" contenteditable="false">${val}</del>`;
+      const del = document.createElement('del');
+      del.style.cssText = `background:${c.deleteBg};color:${c.deleteColor};text-decoration:line-through;border-radius:2px;opacity:0.6;`;
+      del.contentEditable = 'false';
+      del.textContent = part.value;
+      fragment.appendChild(del);
     } else {
-      html += val;
+      fragment.appendChild(document.createTextNode(part.value));
     }
   });
-  return html;
+  return fragment;
 }
 
 // Show the interactive tooltip using Shadow DOM
@@ -208,6 +211,7 @@ function showInlinePreview(element, oldText, newText, start, end, savedRange, is
   container.style.flexDirection = 'column';
   container.style.overflow = 'hidden';
 
+  // Header — DOM-based, no innerHTML
   const header = document.createElement('div');
   header.style.background = c.headerBg;
   header.style.padding = '8px 12px';
@@ -217,9 +221,19 @@ function showInlinePreview(element, oldText, newText, start, end, savedRange, is
   header.style.borderBottom = `1px solid ${c.headerBorder}`;
   header.style.display = 'flex';
   header.style.justifyContent = 'space-between';
-  header.innerHTML = `<span>Gredit AI Preview (Edit mode)</span><span style="font-size:10px; font-weight:normal; color:${c.mutedColor};">Press <b>Tab</b> to Accept</span>`;
 
-  // A single contentEditable div instead of separate diff and textarea
+  const headerTitle = document.createElement('span');
+  headerTitle.textContent = 'Gredit AI Preview (Edit mode)';
+
+  const headerHint = document.createElement('span');
+  headerHint.style.cssText = `font-size:10px;font-weight:normal;color:${c.mutedColor};`;
+  const hintB = document.createElement('b');
+  hintB.textContent = 'Tab';
+  headerHint.append('Press ', hintB, ' to Accept');
+
+  header.append(headerTitle, headerHint);
+
+  // Editable box — DOM-based, no innerHTML
   const editBox = document.createElement('div');
   editBox.contentEditable = 'true';
   editBox.style.padding = '12px';
@@ -231,9 +245,7 @@ function showInlinePreview(element, oldText, newText, start, end, savedRange, is
   editBox.style.whiteSpace = 'pre-wrap';
   editBox.style.outline = 'none';
   editBox.style.cursor = 'text';
-
-  // Generate diff with dark-mode-aware colors
-  editBox.innerHTML = generateWordDiff(oldText, newText, c);
+  editBox.appendChild(generateWordDiff(oldText, newText, c));
 
   container.appendChild(header);
   container.appendChild(editBox);
